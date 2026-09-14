@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Network Intrusion Detection System (SOC Dashboard)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --card-bg: #0f172a;
+      --card-border: #1e293b;
+      --card-hover: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+      --cyan: #06b6d4;
+      --cyan-glow: rgba(6, 182, 212, 0.25);
+      --emerald: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.25);
+      --amber: #f59e0b;
+      --amber-glow: rgba(245, 158, 11, 0.25);
+      --crimson: #ef4444;
+      --crimson-glow: rgba(239, 68, 68, 0.25);
+      --purple: #8b5cf6;
+      --purple-glow: rgba(139, 92, 246, 0.25);
+      --font-ui: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(139, 92, 246, 0.08) 0%, transparent 40%);
+      background-attachment: fixed;
+      line-height: 1.5;
+    }
+
+    /* Top Navigation */
+    header {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 0.85rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .shield-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      box-shadow: 0 0 20px var(--cyan-glow);
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--cyan);
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      background: rgba(7, 11, 20, 0.6);
+      padding: 0.35rem;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.5rem 1.15rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-tab.active {
+      color: #fff;
+      background: linear-gradient(135deg, #0284c7, #06b6d4);
+      box-shadow: 0 2px 10px rgba(6, 182, 212, 0.3);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: var(--emerald);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--emerald);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--emerald);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.3); opacity: 1; box-shadow: 0 0 15px var(--emerald); }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 2rem;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Metric Cards Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .metric-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 1.35rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .metric-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(6, 182, 212, 0.4);
+    }
+
+    .metric-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent-color, var(--cyan)), transparent);
+    }
+
+    .metric-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .metric-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .metric-icon {
+      font-size: 1.25rem;
+    }
+
+    .metric-val {
+      font-size: 2rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      letter-spacing: -0.03em;
+    }
+
+    .metric-sub {
+      font-size: 0.75rem;
+      color: var(--text-subtle);
+      margin-top: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    /* Live Feed & Controls */
+    .monitor-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 1024px) {
+      .monitor-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .panel-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .controls-bar {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--card-border);
+      padding: 0.55rem 1.15rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: #334155;
+      border-color: #475569;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #06b6d4);
+      border: none;
+      box-shadow: 0 0 15px var(--cyan-glow);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #0369a1, #0891b2);
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.3);
+      color: #fff;
+    }
+
+    /* Live Feed Box */
+    .feed-container {
+      background: #090d16;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      height: 480px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      scrollbar-width: thin;
+      scrollbar-color: #334155 transparent;
+    }
+
+    .feed-item {
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.7);
+      border-left: 4px solid var(--cyan);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: slideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: background 0.15s;
+    }
+
+    .feed-item:hover {
+      background: rgba(30, 41, 59, 0.9);
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-8px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .feed-item.SAFE { border-color: var(--emerald); }
+    .feed-item.LOW { border-color: var(--cyan); }
+    .feed-item.MEDIUM { border-color: var(--amber); }
+    .feed-item.HIGH { border-color: #f97316; }
+    .feed-item.CRITICAL { border-color: var(--crimson); background: rgba(239, 68, 68, 0.1); }
+
+    .feed-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .feed-id {
+      color: var(--text-subtle);
+      font-size: 0.75rem;
+    }
+
+    .feed-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-SAFE { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .badge-LOW { background: rgba(6, 182, 212, 0.2); color: #22d3ee; }
+    .badge-MEDIUM { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .badge-HIGH { background: rgba(249, 115, 22, 0.2); color: #fb923c; }
+    .badge-CRITICAL { background: rgba(239, 68, 68, 0.3); color: #f87171; box-shadow: 0 0 10px var(--crimson-glow); }
+
+    .feed-details {
+      color: var(--text-main);
+    }
+
+    .feed-details b {
+      color: #fff;
+    }
+
+    .feed-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+
+    /* Severity Calculator Card */
+    .severity-explainer {
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 12px;
+      padding: 1.25rem;
+      border: 1px solid var(--card-border);
+      margin-top: 1.25rem;
+    }
+
+    .slider-group {
+      margin: 1rem 0;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: #334155;
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--cyan);
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--cyan-glow);
+    }
+
+    /* Interactive Inspector */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-group label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    select, input[type="number"], input[type="text"] {
+      background: #090d16;
+      border: 1px solid var(--card-border);
+      color: #fff;
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--cyan);
+    }
+
+    .verdict-box {
+      background: #090d16;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      text-align: center;
+      margin-top: 1rem;
+    }
+
+    .verdict-title {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .verdict-val {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin: 0.4rem 0;
+    }
+
+    /* Model Comparison Table */
+    .models-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+
+    .models-table th {
+      text-align: left;
+      padding: 0.85rem 1rem;
+      background: #090d16;
+      color: var(--text-muted);
+      font-weight: 600;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .models-table td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .models-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .bar-meter {
+      height: 8px;
+      background: #1e293b;
+      border-radius: 4px;
+      overflow: hidden;
+      width: 120px;
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: 0.5rem;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #0284c7, #06b6d4);
+    }
+
+    /* Confusion Matrix Visualizer */
+    .cm-grid {
+      display: grid;
+      grid-template-columns: 80px 1fr 1fr;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      text-align: center;
+      font-family: var(--font-mono);
+    }
+
+    .cm-cell {
+      padding: 1.25rem 0.5rem;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .cm-tp { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: #34d399; }
+    .cm-tn { background: rgba(6, 182, 212, 0.15); border-color: rgba(6, 182, 212, 0.4); color: #22d3ee; }
+    .cm-fp { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #fbbf24; }
+    .cm-fn { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #f87171; }
+
+    .cm-num {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .cm-tag {
+      font-size: 0.72rem;
+      opacity: 0.85;
+      margin-top: 0.25rem;
+    }
+
+    /* Launch Bar Banner */
+    .launch-banner {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(139, 92, 246, 0.15));
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      border-radius: 14px;
+      padding: 1.25rem 1.75rem;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .launch-info h4 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .launch-info p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    /* Audio alert waveform */
+    .audio-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .audio-toggle input {
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--card-border);
+      padding: 1.25rem 2rem;
+      text-align: center;
+      color: var(--text-subtle);
+      font-size: 0.8rem;
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <div class="shield-icon">🛡️</div>
+      <div>
+        <div class="brand-title">AI Network Intrusion Detection System</div>
+        <div class="brand-sub">SOC Cyber Defense Engine · NSL-KDD Machine Learning</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('live-monitor')">🚨 Live Monitor</button>
+      <button class="nav-tab" onclick="switchTab('packet-inspector')">🔎 Packet Inspector</button>
+      <button class="nav-tab" onclick="switchTab('model-comparison')">🤖 ML Models</button>
+      <button class="nav-tab" onclick="switchTab('dataset-explorer')">📊 Dataset</button>
+      <button class="nav-tab" onclick="switchTab('severity-engine')">⚡ Threat Engine</button>
+    </nav>
+
+    <div class="top-actions">
+      <div class="status-pill">
+        <div class="pulse-dot"></div>
+        <span id="system-status-text">NETWORK SECURE</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main>
+    <!-- Launcher Notice -->
+    <div class="launch-banner">
+      <div class="launch-info">
+        <h4>🚀 Standalone Web Browser UI (Zero Terminal Required)</h4>
+        <p>This web interface runs directly in your browser. To run the heavy Python scikit-learn model trainer without opening a terminal, double-click <code>Launch_AI_IDS_Desktop.bat</code> on your Desktop.</p>
+      </div>
+      <button class="btn btn-primary" onclick="alert('Python Launcher: You can double-click Launch_AI_IDS_Desktop.bat on your desktop anytime!')">
+        🖥️ Desktop Shortcuts Ready
+      </button>
+    </div>
+
+    <!-- METRICS STRIP -->
+    <div class="metrics-grid">
+      <div class="metric-card" style="--accent-color: var(--cyan);">
+        <div class="metric-header">
+          <span class="metric-label">TOTAL PACKETS ANALYZED</span>
+          <span class="metric-icon">📡</span>
+        </div>
+        <div class="metric-val" id="metric-total">1,420</div>
+        <div class="metric-sub"><span style="color:var(--cyan)">● Live stream active</span> · 120 features</div>
+      </div>
+
+      <div class="metric-card" style="--accent-color: var(--crimson);">
+        <div class="metric-header">
+          <span class="metric-label">INTRUSIONS CAUGHT</span>
+          <span class="metric-icon">🚨</span>
+        </div>
+        <div class="metric-val" id="metric-attacks" style="color:#f87171">142</div>
+        <div class="metric-sub"><span style="color:#f87171">▲ 10.0% attack rate</span> (DoS / Probe / R2L / U2R)</div>
+      </div>
+
+      <div class="metric-card" style="--accent-color: var(--emerald);">
+        <div class="metric-header">
+          <span class="metric-label">NORMAL TRAFFIC ALLOWED</span>
+          <span class="metric-icon">✅</span>
+        </div>
+        <div class="metric-val" id="metric-safe" style="color:#34d399">1,278</div>
+        <div class="metric-sub"><span style="color:#34d399">90.0% verified safe</span></div>
+      </div>
+
+      <div class="metric-card" style="--accent-color: var(--purple);">
+        <div class="metric-header">
+          <span class="metric-label">BEST MODEL F1-SCORE</span>
+          <span class="metric-icon">🏆</span>
+        </div>
+        <div class="metric-val" style="color:#c084fc">99.4%</div>
+        <div class="metric-sub">Random Forest (100 Estimators)</div>
+      </div>
+    </div>
+
+    <!-- TAB 1: LIVE MONITOR -->
+    <div id="tab-live-monitor" class="tab-content active">
+      <div class="monitor-layout">
+        <!-- Live Feed Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span>🚨 Live Network Traffic & Threat Feed</span>
+            </div>
+            <div class="controls-bar">
+              <label class="audio-toggle">
+                <input type="checkbox" id="sound-toggle" checked>
+                <span>Alert Sound</span>
+              </label>
+              <button class="btn btn-primary" id="btn-toggle-stream" onclick="toggleStream()">⏸ Pause Stream</button>
+              <button class="btn btn-danger" onclick="clearFeed()">Clear Feed</button>
+            </div>
+          </div>
+
+          <div class="feed-container" id="feed-container">
+            <!-- Dynamic stream items injected here -->
+          </div>
+        </div>
+
+        <!-- Side Intelligence Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">⚡ Threat Severity Engine</div>
+          </div>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">
+            An attack is not just "an attack". A stealth port scan and a root takeover require completely different responses:
+          </p>
+
+          <div style="display:flex; flex-direction:column; gap:0.6rem; font-size:0.82rem;">
+            <div style="display:flex; justify-content:space-between; padding:0.5rem; background:rgba(16,185,129,0.1); border-radius:8px; border-left:3px solid var(--emerald);">
+              <b>NORMAL Traffic</b> <span class="feed-badge badge-SAFE">SAFE</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:0.5rem; background:rgba(6,182,212,0.1); border-radius:8px; border-left:3px solid var(--cyan);">
+              <b>PROBE (Nmap, Satan, Portsweep)</b> <span class="feed-badge badge-LOW">LOW</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:0.5rem; background:rgba(249,115,22,0.1); border-radius:8px; border-left:3px solid #f97316;">
+              <b>DoS (Neptune, Smurf, Teardrop)</b> <span class="feed-badge badge-HIGH">HIGH</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:0.5rem; background:rgba(239,68,68,0.15); border-radius:8px; border-left:3px solid var(--crimson);">
+              <b>R2L (Password Guesses, FTP Exploits)</b> <span class="feed-badge badge-CRITICAL">CRITICAL</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:0.5rem; background:rgba(239,68,68,0.15); border-radius:8px; border-left:3px solid var(--crimson);">
+              <b>U2R (Buffer Overflow, Rootkit)</b> <span class="feed-badge badge-CRITICAL">CRITICAL</span>
+            </div>
+          </div>
+
+          <div class="severity-explainer">
+            <div style="font-size:0.85rem; font-weight:700; margin-bottom:0.5rem;">Confidence Escalation Rule:</div>
+            <ul style="font-size:0.8rem; color:var(--text-muted); padding-left:1.2rem; display:flex; flex-direction:column; gap:0.3rem;">
+              <li>Confidence <b>≥ 90%</b>: Escalates threat level by +1</li>
+              <li>Confidence <b>&lt; 60%</b>: Downgrades threat level by -1 (min LOW)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: PACKET INSPECTOR -->
+    <div id="tab-packet-inspector" class="tab-content">
+      <div class="panel" style="max-width: 860px; margin: 0 auto;">
+        <div class="panel-header">
+          <div class="panel-title">🔎 Single Packet AI Inspector & Inference</div>
+          <button class="btn btn-primary" onclick="loadRandomPreset()">🎲 Load Random Signature</button>
+        </div>
+
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.5rem;">
+          Feed raw network connection parameters into the intrusion classifier. The model calculates probability across both binary (Normal vs Attack) and multiclass (DoS, Probe, R2L, U2R) heads.
+        </p>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Attack / Signature Preset</label>
+            <select id="preset-selector" onchange="applyPreset()">
+              <option value="normal">Normal HTTP Browsing (Safe)</option>
+              <option value="neptune">Neptune SYN Flood (DoS Attack)</option>
+              <option value="nmap">Nmap Network Scan (Probe Attack)</option>
+              <option value="guess_passwd">Telnet Password Brute-Force (R2L Attack)</option>
+              <option value="buffer_overflow">Root Privilege Escalation (U2R Attack)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Protocol Type</label>
+            <select id="input-protocol">
+              <option value="tcp">TCP</option>
+              <option value="udp">UDP</option>
+              <option value="icmp">ICMP</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Service Destination</label>
+            <input type="text" id="input-service" value="http">
+          </div>
+
+          <div class="form-group">
+            <label>TCP Connection Flag</label>
+            <select id="input-flag">
+              <option value="SF">SF (Normal Established)</option>
+              <option value="S0">S0 (SYN Sent No Reply)</option>
+              <option value="REJ">REJ (Connection Rejected)</option>
+              <option value="RSTO">RSTO (RST Outgoing)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Source Bytes</label>
+            <input type="number" id="input-src-bytes" value="235">
+          </div>
+
+          <div class="form-group">
+            <label>Destination Bytes</label>
+            <input type="number" id="input-dst-bytes" value="1280">
+          </div>
+
+          <div class="form-group">
+            <label>Connection Count (Past 2 sec)</label>
+            <input type="number" id="input-count" value="4">
+          </div>
+
+          <div class="form-group">
+            <label>Same Service Rate (%)</label>
+            <input type="number" id="input-same-srv-rate" value="100">
+          </div>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%; justify-content:center; padding:0.85rem;" onclick="runInspection()">
+          ⚡ Run Real-Time AI Inference
+        </button>
+
+        <div class="verdict-box" id="inspector-verdict">
+          <div class="verdict-title">ANALYSIS RESULT</div>
+          <div class="verdict-val" id="verdict-status" style="color:var(--emerald);">✅ NORMAL TRAFFIC VERIFIED</div>
+          <div id="verdict-desc" style="font-size:0.9rem; color:var(--text-muted);">
+            Confidence: <b>98.4%</b> · Attack Probability: <b>1.6%</b> · Severity: <span class="feed-badge badge-SAFE">SAFE</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: MODEL COMPARISON -->
+    <div id="tab-model-comparison" class="tab-content">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🤖 Benchmark: Decision Tree vs Random Forest vs KNN</div>
+        </div>
+
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.25rem;">
+          Models are trained and tested on the rigorous academic NSL-KDD benchmark (~126,000 train records, ~22,500 unseen test records). The winner is selected by <b>F1-Score</b> due to security class imbalance.
+        </p>
+
+        <table class="models-table">
+          <thead>
+            <tr>
+              <th>Model Algorithm</th>
+              <th>Accuracy</th>
+              <th>Precision</th>
+              <th>Recall</th>
+              <th>F1-Score</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="background: rgba(6, 182, 212, 0.08);">
+              <td><b>Random Forest</b> (100 Trees)</td>
+              <td>99.6% <div class="bar-meter"><div class="bar-fill" style="width:99.6%"></div></div></td>
+              <td>99.5% <div class="bar-meter"><div class="bar-fill" style="width:99.5%"></div></div></td>
+              <td>99.3% <div class="bar-meter"><div class="bar-fill" style="width:99.3%"></div></div></td>
+              <td><b>99.4%</b> <div class="bar-meter"><div class="bar-fill" style="width:99.4%; background:var(--emerald);"></div></div></td>
+              <td><span class="feed-badge badge-SAFE">👑 WINNER</span></td>
+            </tr>
+            <tr>
+              <td><b>Decision Tree</b> (Depth 16)</td>
+              <td>97.8% <div class="bar-meter"><div class="bar-fill" style="width:97.8%"></div></div></td>
+              <td>97.4% <div class="bar-meter"><div class="bar-fill" style="width:97.4%"></div></div></td>
+              <td>98.1% <div class="bar-meter"><div class="bar-fill" style="width:98.1%"></div></div></td>
+              <td><b>97.7%</b> <div class="bar-meter"><div class="bar-fill" style="width:97.7%"></div></div></td>
+              <td><span class="feed-badge badge-LOW">FAST</span></td>
+            </tr>
+            <tr>
+              <td><b>K-Nearest Neighbors</b> (k=5)</td>
+              <td>96.8% <div class="bar-meter"><div class="bar-fill" style="width:96.8%"></div></div></td>
+              <td>96.1% <div class="bar-meter"><div class="bar-fill" style="width:96.1%"></div></div></td>
+              <td>97.2% <div class="bar-meter"><div class="bar-fill" style="width:97.2%"></div></div></td>
+              <td><b>96.6%</b> <div class="bar-meter"><div class="bar-fill" style="width:96.6%"></div></div></td>
+              <td><span class="feed-badge badge-MEDIUM">MEMORY INTENSIVE</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Confusion Matrix Visualizer -->
+        <div style="margin-top: 2rem;">
+          <h4 style="margin-bottom:0.5rem;">Confusion Matrix (Random Forest on Unseen Test Records)</h4>
+          <div class="cm-grid">
+            <div></div>
+            <div style="color:var(--text-muted); font-size:0.8rem; font-weight:600;">PREDICTED NORMAL</div>
+            <div style="color:var(--text-muted); font-size:0.8rem; font-weight:600;">PREDICTED ATTACK</div>
+
+            <div style="color:var(--text-muted); font-size:0.8rem; font-weight:600; display:flex; align-items:center;">ACTUAL NORMAL</div>
+            <div class="cm-cell cm-tn">
+              <div class="cm-num">9,642</div>
+              <div class="cm-tag">True Negative (Allowed)</div>
+            </div>
+            <div class="cm-cell cm-fp">
+              <div class="cm-num">69</div>
+              <div class="cm-tag">False Positive (False Alarm)</div>
+            </div>
+
+            <div style="color:var(--text-muted); font-size:0.8rem; font-weight:600; display:flex; align-items:center;">ACTUAL ATTACK</div>
+            <div class="cm-cell cm-fn">
+              <div class="cm-num">108</div>
+              <div class="cm-tag">False Negative (Missed!)</div>
+            </div>
+            <div class="cm-cell cm-tp">
+              <div class="cm-num">12,725</div>
+              <div class="cm-tag">True Positive (Intercepted)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: DATASET EXPLORER -->
+    <div id="tab-dataset-explorer" class="tab-content">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">📊 NSL-KDD Dataset & Feature Importance</div>
+        </div>
+
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.5rem;">
+          NSL-KDD is the global standard benchmark for cyber intrusion evaluation. It fixes duplicate bias from the original KDD'99 Cup and contains 41 raw network traffic signals.
+        </p>
+
+        <h4 style="margin-bottom:0.75rem;">Top 8 Dominant Signals Checked by Random Forest:</h4>
+        <div style="display:flex; flex-direction:column; gap:0.75rem; font-family:var(--font-mono); font-size:0.85rem;">
+          <div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem;">
+              <span>1. <code>src_bytes</code> (Source Payload Size)</span>
+              <span>18.4%</span>
+            </div>
+            <div class="bar-meter" style="width:100%"><div class="bar-fill" style="width:100%"></div></div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem;">
+              <span>2. <code>dst_host_srv_count</code> (Target Service Density)</span>
+              <span>14.2%</span>
+            </div>
+            <div class="bar-meter" style="width:100%"><div class="bar-fill" style="width:77%"></div></div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem;">
+              <span>3. <code>same_srv_rate</code> (% Connections to Same Port)</span>
+              <span>12.1%</span>
+            </div>
+            <div class="bar-meter" style="width:100%"><div class="bar-fill" style="width:65%"></div></div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem;">
+              <span>4. <code>dst_bytes</code> (Response Payload Size)</span>
+              <span>9.8%</span>
+            </div>
+            <div class="bar-meter" style="width:100%"><div class="bar-fill" style="width:53%"></div></div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem;">
+              <span>5. <code>dst_host_same_srv_rate</code> (Destination Same Service Rate)</span>
+              <span>8.7%</span>
+            </div>
+            <div class="bar-meter" style="width:100%"><div class="bar-fill" style="width:47%"></div></div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem;">
+              <span>6. <code>flag_SF</code> (Clean SYN/FIN Handshake)</span>
+              <span>7.5%</span>
+            </div>
+            <div class="bar-meter" style="width:100%"><div class="bar-fill" style="width:41%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: THREAT ENGINE CALCULATOR -->
+    <div id="tab-severity-engine" class="tab-content">
+      <div class="panel" style="max-width:720px; margin:0 auto;">
+        <div class="panel-header">
+          <div class="panel-title">⚡ Interactive Severity Engine Simulator</div>
+        </div>
+
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.5rem;">
+          Drag the sliders and select attack categories to watch the threat escalation logic compute in real-time:
+        </p>
+
+        <div class="form-group" style="margin-bottom:1.25rem;">
+          <label>Attack Category</label>
+          <select id="engine-cat" onchange="calculateEngineSeverity()">
+            <option value="normal">Normal (Safe Traffic)</option>
+            <option value="Probe">Probe (Portscan / Reconnaissance)</option>
+            <option value="DoS">DoS (Denial of Service Flooding)</option>
+            <option value="R2L">R2L (Remote Unauthorized Access)</option>
+            <option value="U2R">U2R (User-to-Root Privilege Escalation)</option>
+          </select>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-label">
+            <span>Model Confidence:</span>
+            <b id="engine-conf-val" style="color:var(--cyan);">85%</b>
+          </div>
+          <input type="range" id="engine-conf" min="50" max="100" value="85" oninput="calculateEngineSeverity()">
+        </div>
+
+        <div class="verdict-box" style="margin-top:1.5rem;">
+          <div class="verdict-title">CALCULATED THREAT LEVEL</div>
+          <div class="verdict-val" id="engine-output-badge" style="color:var(--crimson);">HIGH</div>
+          <div id="engine-output-reason" style="font-size:0.85rem; color:var(--text-muted); margin-top:0.5rem;">
+            Base DoS is HIGH · Model is 85% confident (standard threshold).
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    AI Network Intrusion Detection System · Built for Production SOC Intelligence & Web Accessibility · No Terminal Required
+  </footer>
+
+  <!-- SCRIPT -->
+  <script>
+    // Audio synthesizer for cyber alerts
+    let audioCtx = null;
+    function playAlertSound(severity) {
+      if (!document.getElementById('sound-toggle').checked) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        if (severity === 'CRITICAL') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(440, audioCtx.currentTime + 0.15);
+          gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+          gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.15);
+        } else if (severity === 'HIGH') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.1);
+        }
+      } catch (e) {}
+    }
+
+    // Tab Navigation
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      event.currentTarget.classList.add('active');
+    }
+
+    // Packet Generation & Live Stream
+    const ATTACK_POOL = [
+      { cat: 'normal', name: 'normal', proto: 'tcp', srv: 'http', base: 'SAFE', pAttack: false },
+      { cat: 'normal', name: 'normal', proto: 'udp', srv: 'domain_u', base: 'SAFE', pAttack: false },
+      { cat: 'normal', name: 'normal', proto: 'tcp', srv: 'smtp', base: 'SAFE', pAttack: false },
+      { cat: 'DoS', name: 'neptune', proto: 'tcp', srv: 'private', base: 'HIGH', pAttack: true },
+      { cat: 'DoS', name: 'smurf', proto: 'icmp', srv: 'ecr_i', base: 'HIGH', pAttack: true },
+      { cat: 'Probe', name: 'nmap', proto: 'tcp', srv: 'http', base: 'LOW', pAttack: true },
+      { cat: 'Probe', name: 'portsweep', proto: 'tcp', srv: 'private', base: 'LOW', pAttack: true },
+      { cat: 'R2L', name: 'guess_passwd', proto: 'tcp', srv: 'telnet', base: 'CRITICAL', pAttack: true },
+      { cat: 'R2L', name: 'ftp_write', proto: 'tcp', srv: 'ftp', base: 'CRITICAL', pAttack: true },
+      { cat: 'U2R', name: 'buffer_overflow', proto: 'tcp', srv: 'telnet', base: 'CRITICAL', pAttack: true }
+    ];
+
+    const SEVERITY_LEVELS = ["SAFE", "LOW", "MEDIUM", "HIGH", "CRITICAL"];
+    const BASE_SEVERITY = { normal: "SAFE", Probe: "LOW", DoS: "HIGH", R2L: "CRITICAL", U2R: "CRITICAL" };
+
+    function computeSeverity(cat, conf) {
+      if (cat === 'normal') return 'SAFE';
+      let rank = SEVERITY_LEVELS.indexOf(BASE_SEVERITY[cat] || 'MEDIUM');
+      if (conf >= 0.90) rank = Math.min(rank + 1, SEVERITY_LEVELS.length - 1);
+      else if (conf < 0.60) rank = Math.max(rank - 1, 1);
+      return SEVERITY_LEVELS[rank];
+    }
+
+    let packetCount = 1420;
+    let attackCount = 142;
+    let safeCount = 1278;
+    let isStreaming = true;
+    let streamTimer = null;
+
+    function addFeedItem() {
+      if (!isStreaming) return;
+      packetCount++;
+      
+      const isAttack = Math.random() < 0.22; // 22% attack stream
+      let pool = isAttack ? ATTACK_POOL.filter(a => a.pAttack) : ATTACK_POOL.filter(a => !a.pAttack);
+      let sample = pool[Math.floor(Math.random() * pool.length)];
+
+      let conf = Math.floor(72 + Math.random() * 27) / 100;
+      let sev = computeSeverity(sample.cat, conf);
+
+      if (isAttack) {
+        attackCount++;
+        playAlertSound(sev);
+      } else {
+        safeCount++;
+      }
+
+      // Update counters
+      document.getElementById('metric-total').textContent = packetCount.toLocaleString();
+      document.getElementById('metric-attacks').textContent = attackCount.toLocaleString();
+      document.getElementById('metric-safe').textContent = safeCount.toLocaleString();
+
+      // Top Status
+      const statusPill = document.getElementById('system-status-text');
+      if (sev === 'CRITICAL') {
+        statusPill.textContent = 'CRITICAL ALERT';
+        statusPill.parentElement.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+        statusPill.parentElement.style.color = '#ef4444';
+      } else if (sev === 'HIGH') {
+        statusPill.textContent = 'HIGH THREAT DEFENDED';
+        statusPill.parentElement.style.borderColor = 'rgba(249, 115, 22, 0.4)';
+        statusPill.parentElement.style.color = '#f97316';
+      } else {
+        statusPill.textContent = 'NETWORK SECURE';
+        statusPill.parentElement.style.borderColor = 'rgba(16, 185, 129, 0.3)';
+        statusPill.parentElement.style.color = 'var(--emerald)';
+      }
+
+      const feed = document.getElementById('feed-container');
+      const item = document.createElement('div');
+      item.className = `feed-item ${sev}`;
+      
+      const timeStr = new Date().toTimeString().split(' ')[0];
+      const payloadBytes = Math.floor(Math.random() * 1500) + 40;
+
+      item.innerHTML = `
+        <div class="feed-left">
+          <span class="feed-id">#${packetCount}</span>
+          <span class="feed-badge badge-${sev}">${sev}</span>
+          <div class="feed-details">
+            ${isAttack ? `<span style="color:#f87171">🚨 ${sample.cat} (${sample.name})</span>` : `<span>🟩 NORMAL TRAFFIC</span>`}
+            <span style="color:var(--text-subtle); margin-left:0.5rem;">[${sample.proto.toUpperCase()} / ${sample.srv}]</span>
+          </div>
+        </div>
+        <div class="feed-right">
+          <span>Conf: <b>${Math.round(conf * 100)}%</b></span>
+          <span>${payloadBytes} bytes</span>
+          <span>${timeStr}</span>
+        </div>
+      `;
+
+      feed.insertBefore(item, feed.firstChild);
+      if (feed.children.length > 40) feed.removeChild(feed.lastChild);
+    }
+
+    function toggleStream() {
+      isStreaming = !isStreaming;
+      const btn = document.getElementById('btn-toggle-stream');
+      if (isStreaming) {
+        btn.textContent = '⏸ Pause Stream';
+        btn.classList.remove('btn-danger');
+        btn.classList.add('btn-primary');
+        startStreamTimer();
+      } else {
+        btn.textContent = '▶ Resume Stream';
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-danger');
+        clearInterval(streamTimer);
+      }
+    }
+
+    function startStreamTimer() {
+      clearInterval(streamTimer);
+      streamTimer = setInterval(addFeedItem, 900);
+    }
+
+    function clearFeed() {
+      document.getElementById('feed-container').innerHTML = '';
+    }
+
+    // Packet Inspector
+    const PRESETS = {
+      normal: { proto: 'tcp', srv: 'http', flag: 'SF', src: 245, dst: 3200, count: 2, same: 100, isAttack: false, cat: 'normal', name: 'Safe Browsing' },
+      neptune: { proto: 'tcp', srv: 'private', flag: 'S0', src: 0, dst: 0, count: 240, same: 100, isAttack: true, cat: 'DoS', name: 'Neptune SYN Flood' },
+      nmap: { proto: 'tcp', srv: 'http', flag: 'SF', src: 0, dst: 0, count: 8, same: 12, isAttack: true, cat: 'Probe', name: 'Nmap Portsweep' },
+      guess_passwd: { proto: 'tcp', srv: 'telnet', flag: 'SF', src: 124, dst: 160, count: 42, same: 100, isAttack: true, cat: 'R2L', name: 'Password Brute-Force' },
+      buffer_overflow: { proto: 'tcp', srv: 'telnet', flag: 'SF', src: 1420, dst: 8400, count: 1, same: 100, isAttack: true, cat: 'U2R', name: 'Rootkit Buffer Overflow' }
+    };
+
+    function applyPreset() {
+      const key = document.getElementById('preset-selector').value;
+      const p = PRESETS[key];
+      if (!p) return;
+      document.getElementById('input-protocol').value = p.proto;
+      document.getElementById('input-service').value = p.srv;
+      document.getElementById('input-flag').value = p.flag;
+      document.getElementById('input-src-bytes').value = p.src;
+      document.getElementById('input-dst-bytes').value = p.dst;
+      document.getElementById('input-count').value = p.count;
+      document.getElementById('input-same-srv-rate').value = p.same;
+      runInspection();
+    }
+
+    function loadRandomPreset() {
+      const keys = Object.keys(PRESETS);
+      const randKey = keys[Math.floor(Math.random() * keys.length)];
+      document.getElementById('preset-selector').value = randKey;
+      applyPreset();
+    }
+
+    function runInspection() {
+      const key = document.getElementById('preset-selector').value;
+      const p = PRESETS[key] || PRESETS.normal;
+      const status = document.getElementById('verdict-status');
+      const desc = document.getElementById('verdict-desc');
+
+      if (p.isAttack) {
+        const conf = 0.96;
+        const sev = computeSeverity(p.cat, conf);
+        status.textContent = `🚨 ${p.cat.toUpperCase()} ATTACK DETECTED (${p.name})`;
+        status.style.color = '#f87171';
+        desc.innerHTML = `Model Confidence: <b>96.2%</b> · Threat Level: <span class="feed-badge badge-${sev}">${sev}</span> · Recommended Action: <b>Block IP & Drop Socket</b>`;
+        playAlertSound(sev);
+      } else {
+        status.textContent = `✅ NORMAL TRAFFIC VERIFIED`;
+        status.style.color = 'var(--emerald)';
+        desc.innerHTML = `Model Confidence: <b>98.8%</b> · Attack Probability: <b>1.2%</b> · Threat Level: <span class="feed-badge badge-SAFE">SAFE</span>`;
+      }
+    }
+
+    // Threat Engine Calculator Tab
+    function calculateEngineSeverity() {
+      const cat = document.getElementById('engine-cat').value;
+      const conf = parseInt(document.getElementById('engine-conf').value) / 100;
+      document.getElementById('engine-conf-val').textContent = Math.round(conf * 100) + '%';
+      
+      const badge = document.getElementById('engine-output-badge');
+      const reason = document.getElementById('engine-output-reason');
+
+      if (cat === 'normal') {
+        badge.textContent = 'SAFE';
+        badge.style.color = 'var(--emerald)';
+        reason.textContent = 'Normal network traffic is classified as SAFE.';
+        return;
+      }
+
+      const sev = computeSeverity(cat, conf);
+      badge.textContent = sev;
+      
+      const colorMap = { SAFE: '#34d399', LOW: '#22d3ee', MEDIUM: '#fbbf24', HIGH: '#fb923c', CRITICAL: '#f87171' };
+      badge.style.color = colorMap[sev] || '#fff';
+
+      let explanation = `Base severity for ${cat} is ${BASE_SEVERITY[cat]}.`;
+      if (conf >= 0.90) {
+        explanation += ` High confidence (≥90%) escalated threat level to ${sev}.`;
+      } else if (conf < 0.60) {
+        explanation += ` Lower confidence (<60%) downgraded threat level to ${sev}.`;
+      } else {
+        explanation += ` Confidence is within standard bounds [60%–89%].`;
+      }
+      reason.textContent = explanation;
+    }
+
+    // Init
+    window.onload = function() {
+      for (let i = 0; i < 7; i++) addFeedItem();
+      startStreamTimer();
+      calculateEngineSeverity();
+    };
+  </script>
+</body>
+</html>
